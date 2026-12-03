@@ -26,6 +26,7 @@ from ..engines.llm import llm
 from ..engines.tts import tts
 from ..engines import music, video
 from ..jobs import Job
+from .motion import motion_prompt
 
 STYLES = {
     "cinematic": "cinematic film still, dramatic lighting, shallow depth of field, rich colors, highly detailed",
@@ -38,8 +39,6 @@ STYLES = {
 NEGATIVE = ("text, letters, watermark, signature, logo, blurry, lowres, jpeg artifacts, deformed, "
             "disfigured, bad anatomy, extra limbs, extra fingers, mutated hands, cropped, worst quality")
 
-# Motion for AI clips: calm movement suits narration better than fast action.
-MOTION_PROMPT = "subtle natural motion, gentle slow camera movement, smooth, cinematic"
 MOTION_MODES = ("still", "hook", "all")    # still pictures · AI motion on the first scene · on every scene
 
 TONES = ["educational", "storytelling", "motivational", "funny", "mystery", "news"]
@@ -202,7 +201,7 @@ def _animate(job: Job, d: Path, i: int, sc: dict, style: str, on_progress) -> No
     clip from the prompt (text-to-video models); the clip becomes a seamless loop for the segment."""
     comp = catalog.get(video_engine.default_model())
     init = None
-    prompt = f"{sc['image_prompt'].strip().rstrip('.')}. {MOTION_PROMPT}"
+    prompt = motion_prompt(sc["image_prompt"], sc.get("motion_seed", sc["seed"]))
     if comp.meta.get("i2v"):
         init = d / f"scene_{i+1:02d}.wan.png"
         with Image.open(d / f"scene_{i+1:02d}.png") as im:

@@ -259,6 +259,16 @@ With a Wan video model installed (Models → Video), scenes can move instead of 
   lightly sharpened, then turned into a seamless loop that only plays forwards (its last half second
   crossfades into its start), slowed 1.25× and repeated to fill the voice line. Captions are burned in on
   top as usual.
+- **The clip prompt** is the scene's picture prompt plus what moves in it and one gentle camera move
+  (`recipes/motion.py`): a river scene asks for "water flowing over the rocks and rippling", a scene with
+  people for calm movement and a steady camera. The camera move follows the scene's seed.
+- **Frame interpolation** (16 → 30 fps) uses **RIFE v4.6** ([rife-ncnn-vulkan](https://github.com/nihui/rife-ncnn-vulkan),
+  MIT) on the graphics card through Vulkan, preferring a dedicated card over built-in graphics. Only the program and
+  the v4.6 model (~12 MB) are fetched from its 430 MB release zip. It comes with video models, and one-click setup
+  offers it to PCs that already have one. Without it (or without a Vulkan graphics card) FFmpeg's `minterpolate`
+  is used, which leaves square artefacts on fast motion. On a 4 GB RTX 3050 RIFE takes about 2.5 s per clip.
+- AI upscaling of clips (Real-ESRGAN through stable-diffusion.cpp) was tried and left out: about 22 s per frame
+  on a 4 GB card, so 12 minutes per clip.
 - **Still scenes** get a slow camera move (push in, pull out, pan or drift; six kinds, eased at both ends).
   Frames are drawn with sub-pixel accuracy on all processor cores, so the motion glides instead of
   stepping. Scenes are joined with a 0.25 s crossfade that falls in the pause after each voice line.
@@ -318,6 +328,7 @@ keep their own licenses, listed below.
 | Kokoro TTS | Apache-2.0 |
 | whisper.cpp, Whisper models (OpenAI), Silero VAD | MIT |
 | FFmpeg (BtbN GPL build) | GPL |
+| RIFE (rife-ncnn-vulkan, v4.6 model) | MIT |
 
 Check each license before selling the app or using generated content commercially.
 

@@ -128,6 +128,25 @@ _LLAMA_CUDART = FileSpec(_GH_LLAMA + "cudart-llama-bin-win-cuda-12.4-x64.zip",
                          "bin/_dl/cudart-llama-bin-win-cuda-12.4-x64.zip", 391, extract_to="bin/llama-cuda")
 _FFMPEG_LINUX = "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-linux64-gpl.tar.xz"
 
+# RIFE frame interpolation for AI clips (ncnn + Vulkan: any graphics card). The release zip is ~430 MB because it
+# carries every RIFE model; only the program and the v4.6 model (~12 MB) are fetched from it.
+RIFE_TAG = "20221029"
+RIFE_DIR = "rife-v4.6"          # the folder name tells the program which RIFE version the model is
+
+
+def _rife() -> "Component":
+    system = "windows" if config.PLATFORM == "windows" else "ubuntu"
+    extra = ("vcomp140.dll",) if system == "windows" else ()
+    return Component(
+        "rife", "engine", "tool", "RIFE frame interpolation",
+        "Makes AI clips smooth: fills in the frames between the ones the video model paints (16 → 30 per "
+        "second) with a small AI model, instead of blending them. Runs on any graphics card. Downloaded "
+        "with video models.",
+        [FileSpec(f"https://github.com/nihui/rife-ncnn-vulkan/releases/download/{RIFE_TAG}/"
+                  f"rife-ncnn-vulkan-{RIFE_TAG}-{system}.zip", "bin/_dl/rife.zip", 12, extract_to=f"bin/{RIFE_DIR}",
+                  members=("rife-ncnn-vulkan" + config.EXE, "LICENSE", f"*/{RIFE_DIR}/*", *extra))],
+        "MIT")
+
 
 def _engines_windows() -> list["Component"]:
     return [
@@ -175,6 +194,7 @@ def _engines_windows() -> list["Component"]:
                   "Video encoder used to assemble the final video. Skipped if already on your PATH.",
                   [FileSpec(_FFMPEG, "bin/_dl/ffmpeg.zip", 200, extract_to="bin/ffmpeg")],
                   "GPL"),
+        _rife(),
     ]
 
 
@@ -220,6 +240,7 @@ def _engines_linux() -> list["Component"]:
                   "(Ubuntu: sudo apt install ffmpeg).",
                   [FileSpec(_FFMPEG_LINUX, "bin/_dl/ffmpeg.tar.xz", 151, extract_to="bin/ffmpeg")],
                   "GPL"),
+        _rife(),
     ]
 
 
@@ -688,6 +709,8 @@ def recommended_set(hw: dict) -> list[str]:
         ids.append("llm-llama32-1b")
     if not shutil.which("ffmpeg"):
         ids.append("ffmpeg")
+    if "rife" in BY_ID and installed("video"):
+        ids.append("rife")          # smooth AI clips for PCs that have a video model from before RIFE
     return ids
 
 

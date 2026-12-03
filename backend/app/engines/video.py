@@ -5,12 +5,14 @@ import functools
 import math
 import os
 import re
+import shutil
 import subprocess
 from pathlib import Path
 
 from PIL import Image
 
 from .. import catalog, config
+from . import interp
 from .textrender import render_caption
 
 W, H, FPS = 1080, 1920, 30
@@ -135,16 +137,20 @@ def loop_plan(length: float) -> tuple[float, float]:
 def make_loop(raw: Path, out: Path) -> Path:
     """Turn a short AI clip (Wan: ~2 s at 16 fps, 480x832) into a seamless 1080x1920 30 fps loop.
 
-    Frames are interpolated to 30 fps at the small size (cheap), enlarged and lightly sharpened. The loop
-    only ever plays forwards: its end crossfades into its start. (It used to play forwards then backwards,
-    which made rivers flow uphill and people walk backwards every couple of seconds.)
+    Frames are interpolated to 30 fps at the small size (cheap; RIFE when installed), enlarged and lightly
+    sharpened. The loop only ever plays forwards: its end crossfades into its start. (It used to play
+    forwards then backwards, which made rivers flow uphill and people walk backwards every couple of seconds.)
     """
     ff = catalog.ffmpeg_exe()
     tmp = out.with_name(out.stem + ".30fps.mp4")
-    _run([ff, "-y", "-hide_banner", "-loglevel", "error", "-i", str(raw), "-vf",
-          "minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:vsbmc=1,"
-          f"scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H},setsar=1,"
-          "unsharp=5:5:0.6:5:5:0,format=yuv420p", "-an", *_video_codec(), "-pix_fmt", "yuv420p", str(tmp)])
+    work = out.with_name(out.stem + ".frames")
+    try:
+        src, vf = interp.smooth_input(raw, work, FPS)
+        _run([ff, "-y", "-hide_banner", "-loglevel", "error", *src, "-vf",
+              f"{vf}scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H},setsar=1,"
+              "unsharp=5:5:0.6:5:5:0,format=yuv420p", "-an", *_video_codec(), "-pix_fmt", "yuv420p", str(tmp)])
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
     try:
         blend, offset = loop_plan(media_duration(tmp))
         graph = (f"[0:v]split[a][b];[a]trim=start={blend},setpts=PTS-STARTPTS[body];"
@@ -160,9 +166,13 @@ def make_loop(raw: Path, out: Path) -> Path:
 def clip_to_mp4(raw: Path, out: Path) -> Path:
     """A standalone AI clip (Wan: 16 fps) as a shareable MP4: frames interpolated to 30 fps, size kept."""
     ff = catalog.ffmpeg_exe()
-    _run([ff, "-y", "-hide_banner", "-loglevel", "error", "-i", str(raw),
-          "-vf", "minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:vsbmc=1,format=yuv420p", "-an",
-          *_video_codec(), "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out)])
+    work = out.with_name(out.stem + ".frames")
+    try:
+        src, vf = interp.smooth_input(raw, work, FPS)
+        _run([ff, "-y", "-hide_banner", "-loglevel", "error", *src, "-vf", f"{vf}format=yuv420p", "-an",
+              *_video_codec(), "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out)])
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
     return out
 
 

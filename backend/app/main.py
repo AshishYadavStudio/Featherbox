@@ -166,6 +166,9 @@ def install(cid: str) -> dict:
         raise HTTPException(400, f"{comp.name} is coming in a future update.")
     if comp.is_installed():
         return {"status": "installed"}
+    rife = catalog.BY_ID.get("rife")
+    if comp.kind == "model" and comp.category == "video" and rife and not rife.is_installed():
+        downloads.start(rife)            # small (~12 MB): makes the model's clips smooth
     return _task(downloads.start(comp)["id"]) or {}
 
 

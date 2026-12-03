@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import io
+import os
 import shutil
 import threading
 import time
@@ -48,6 +49,15 @@ def extract(archive: Path, out: Path) -> None:
             # engines inside a zip made without Unix permissions: mark programs and libraries runnable
             if p.is_file() and not p.is_symlink() and (p.suffix == "" or ".so" in p.name):
                 p.chmod(p.stat().st_mode | 0o755)
+
+
+def wanted_members(infos: list[zipfile.ZipInfo], members: tuple[str, ...]) -> list[zipfile.ZipInfo]:
+    """The zip entries to fetch. A member is a file name ("whisper.dll", "ggml-cpu-*") or a path inside the
+    zip ("*/rife-v4.6/*") for files whose names repeat in several folders. Folders are flattened on unpacking."""
+    import fnmatch
+    return [i for i in infos if not i.is_dir() and any(
+        fnmatch.fnmatch(Path(i.filename).name, m) or ("/" in m and fnmatch.fnmatch(i.filename, m))
+        for m in members)]
 
 
 class DownloadManager:
@@ -193,14 +203,12 @@ class DownloadManager:
 
     def _fetch_members(self, url: str, members: tuple[str, ...], out: Path, t: dict, base: int, on_total) -> None:
         """Pull only some files out of a big remote zip, reading it with HTTP range requests."""
-        import fnmatch
         tmp = out.with_name(out.name + ".part")
         shutil.rmtree(tmp, ignore_errors=True)
         with httpx.Client(headers=_UA, follow_redirects=True, timeout=httpx.Timeout(30.0, read=120.0)) as client:
             remote = _RemoteFile(client, url, t)
             with zipfile.ZipFile(io.BufferedReader(remote, 8 << 20)) as zf:
-                wanted = [i for i in zf.infolist() if not i.is_dir() and any(
-                    fnmatch.fnmatch(Path(i.filename).name, m) for m in members)]
+                wanted = wanted_members(zf.infolist(), members)
                 total = sum(i.compress_size for i in wanted)
                 on_total(total)
                 remote.base, remote.count = base, True
@@ -209,6 +217,8 @@ class DownloadManager:
                     target.parent.mkdir(parents=True, exist_ok=True)
                     with zf.open(info) as src, open(target, "wb") as dst:
                         shutil.copyfileobj(src, dst, 1 << 20)
+                    if os.name != "nt" and (info.external_attr >> 16) & 0o111:
+                        target.chmod(0o755)                # keep programs runnable (Linux)
         tmp.replace(out)
 
     def _fetch(self, url: str, dest: Path, t: dict, base: int, on_total) -> None:
