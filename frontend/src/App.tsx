@@ -60,6 +60,16 @@ export default function App() {
   };
   // the sidebar's job status opens Studio after handing it a finished script or video: remount it too
   const go = (p: Page) => { setPage(p); if (p === "studio") setStudioKey((k) => k + 1); };
+  // Studio in the sidebar, pressed while Studio shows a finished video, starts a new one (a script being
+  // edited is kept: that is work in progress)
+  const navTo = (p: Page) => {
+    if (p === "studio" && page === "studio" && store<string>("featherbox.stage", "idea") === "done") {
+      save("featherbox.result", null);
+      save("featherbox.stage", "idea");
+      setStudioKey((k) => k + 1);
+    }
+    setPage(p);
+  };
 
   const hw = sys?.hardware;
   const gpu = hw?.gpus.find((g) => g.vram_mb) ?? hw?.gpus[0];
@@ -77,7 +87,7 @@ export default function App() {
         </div>
         <nav>
           {NAV.map(({ id, label, icon: Icon }) => (
-            <button key={id} className={`nav-item ${page === id ? "active" : ""}`} onClick={() => setPage(id)}>
+            <button key={id} className={`nav-item ${page === id ? "active" : ""}`} onClick={() => navTo(id)}>
               <Icon size={18} />
               <span>{label}</span>
               {id === "models" && sys && !allReady && <span className="dot" title="Setup needed" />}

@@ -80,9 +80,16 @@ export default function ProjectView({ pid, onLoaded, onEdit, onNew, goLibrary }:
   }
 
   if (!p) {
-    return error
-      ? <div className="banner error"><span>{error}</span></div>
-      : <div className="muted"><Loader2 size={16} className="spin" /> Loading project…</div>;
+    return error ? (
+      <div className="card empty">
+        <h2>This video isn't here any more</h2>
+        <p className="muted">It may have been deleted from the Library. ({error})</p>
+        <div className="row">
+          {onNew && <button className="btn primary" onClick={onNew}><Wand2 size={16} /> New video</button>}
+          {goLibrary && <button className="btn" onClick={goLibrary}>Library</button>}
+        </div>
+      </div>
+    ) : <div className="muted"><Loader2 size={16} className="spin" /> Loading project…</div>;
   }
 
   const s = p.script;
@@ -104,7 +111,10 @@ export default function ProjectView({ pid, onLoaded, onEdit, onNew, goLibrary }:
           <video key={p.video} src={p.video} controls autoPlay playsInline />
         </div>
         <div className="done-side">
-          {goLibrary && <button className="btn ghost small back-link" onClick={goLibrary}><ArrowLeft size={14} /> Library</button>}
+          <div className="row between done-top">
+            {goLibrary ? <button className="btn ghost small" onClick={goLibrary}><ArrowLeft size={14} /> Library</button> : <span />}
+            {onNew && <button className="btn small" onClick={onNew}><Wand2 size={14} /> New video</button>}
+          </div>
           <div className="eyebrow ok"><Check size={14} /> Video ready · {p.duration}s</div>
           <h2>{s.title}</h2>
           <div className="card caption-box">
@@ -117,7 +127,6 @@ export default function ProjectView({ pid, onLoaded, onEdit, onNew, goLibrary }:
             <a className="btn primary" href={p.video} download={`${s.title}.mp4`}>Download MP4</a>
             <button className="btn" onClick={() => post(`/api/projects/${p.id}/reveal`)}><FolderOpen size={16} /> Open folder</button>
             {onEdit && <button className="btn" onClick={onEdit}>Edit script &amp; re-render</button>}
-            {onNew && <button className="btn ghost" onClick={onNew}><Wand2 size={16} /> New video</button>}
           </div>
 
           <div className="card music-card">
