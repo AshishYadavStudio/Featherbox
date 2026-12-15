@@ -159,5 +159,15 @@ class ChatJsonFallback(unittest.TestCase):
         self.assertEqual(len(calls), 1)
 
 
+class NoThinking(unittest.TestCase):
+    def test_every_request_asks_for_a_direct_answer(self):
+        """A model that "thinks" first could spend the whole token budget before writing the script."""
+        p = LLMEngine()._payload([{"role": "user", "content": "hi"}], max_tokens=50)
+        self.assertEqual(p["chat_template_kwargs"], {"enable_thinking": False})
+        p = LLMEngine()._payload([{"role": "user", "content": "hi"}], schema={"type": "object"})
+        self.assertEqual(p["chat_template_kwargs"], {"enable_thinking": False})
+        self.assertIn("response_format", p)
+
+
 if __name__ == "__main__":
     unittest.main()

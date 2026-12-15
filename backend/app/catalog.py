@@ -317,6 +317,10 @@ CATALOG: list[Component] = [
          "Very smart and surprisingly fast for its size. Needs about 32 GB of RAM.", "Apache-2.0", 48, 96,
          ["High quality"]),
         # ---- 2026 releases (sizes and memory per token read from each file's GGUF header) ----
+        ("llm-lfm3-1.7b", "LFM3 1.7B", "LiquidAI/LFM3-1.7B-GGUF", "LFM3-1.7B-Q4_K_M.gguf", 1049,
+         "Liquid AI's tiny model (October 2026): very fast, even on the processor alone, with Hindi among its "
+         "languages. A good pick for PCs without a graphics card.",
+         "LFM Open License (free under $10M yearly revenue)", None, 12, ["New", "Tiny", "Fast"]),
         ("llm-qwen35-2b", "Qwen3.5 2B", "unsloth/Qwen3.5-2B-GGUF", "Qwen3.5-2B-Q4_K_M.gguf", 1222,
          "Qwen's newest small model (2026). Quick on any PC, and better at following instructions than "
          "older 1–2B models.", "Apache-2.0", None, 12, ["New", "Fast"]),
@@ -327,6 +331,10 @@ CATALOG: list[Component] = [
         ("llm-qwen35-4b", "Qwen3.5 4B", "unsloth/Qwen3.5-4B-GGUF", "Qwen3.5-4B-Q4_K_M.gguf", 2614,
          "Successor to Qwen3 4B (2026): smarter at the same size and speed. Good at English and Hindi.",
          "Apache-2.0", None, 32, ["New"]),
+        ("llm-nanbeige43-3b", "Nanbeige4.3 3B", "Nanbeige/Nanbeige4.3-3B-GGUF", "Nanbeige4.3-3B-Q4_K_M.gguf", 2664,
+         "One of the strongest small open models (December 2026): smart scripts from a model that fits a 4 GB "
+         "GPU. English and Chinese only, so not for Hindi videos.", "Apache-2.0", None, 86,
+         ["New", "English"]),
         ("llm-gemma4-e4b", "Gemma 4 E4B", "unsloth/gemma-4-E4B-it-qat-GGUF", "gemma-4-E4B-it-qat-UD-Q4_K_XL.gguf",
          4020, "Google's 2026 model with the quality of a 4B and strong Indian-language skills. Best with a "
          "6 GB GPU.", "Apache-2.0", None, 21, ["New", "Indian languages"]),
@@ -336,6 +344,14 @@ CATALOG: list[Component] = [
         ("llm-gemma4-12b", "Gemma 4 12B", "google/gemma-4-12B-it-qat-q4_0-gguf", "gemma-4-12b-it-qat-q4_0.gguf",
          6653, "Google's official 4-bit build (2026): high-quality writing and the best Indian-language skills "
          "here. Needs a 10–12 GB GPU.", "Apache-2.0", None, 96, ["New", "Indian languages", "High quality"]),
+        ("llm-qwen38-27b", "Qwen3.8 27B", "unsloth/Qwen3.8-27B-GGUF", "Qwen3.8-27B-UD-Q4_K_M.gguf", 15797,
+         "Qwen's dense 27B (August 2026): excellent writing and reasoning, but every word uses all 27B, so it "
+         "is slow without a 16–24 GB GPU.", "Apache-2.0", None, 63, ["New", "High quality"]),
+        ("llm-gemma4-26b-a4b", "Gemma 4 26B-A4B", "unsloth/gemma-4-26B-A4B-it-GGUF",
+         "gemma-4-26B-A4B-it-UD-Q4_K_M.gguf", 16162,
+         "Google's mixture-of-experts Gemma 4: writes close to its 26B size but uses only 4B at a time, so it "
+         "is quick for its size, with strong Hindi and other Indian languages. Needs about 24 GB of RAM or more.",
+         "Apache-2.0", None, 68, ["New", "Indian languages", "High quality"]),
         ("llm-qwen36-35b-a3b", "Qwen3.6 35B-A3B", "unsloth/Qwen3.6-35B-A3B-GGUF", "Qwen3.6-35B-A3B-UD-Q4_K_M.gguf",
          21109, "The smartest model here (2026), and fast for its size because it only uses 3B of its 35B "
          "at a time. Needs about 32 GB of RAM or more.", "Apache-2.0", None, 20, ["New", "High quality"]),

@@ -176,6 +176,23 @@ Engines. Each model gets advice for *this* PC, but nothing is ever blocked: you 
 - Image architectures used by the catalog: SD 1.5, SDXL, FLUX.1, FLUX.3, Z-Image and Qwen-Image 2.1.
   Piper and MusicGen are listed as coming soon.
 
+### Added in December 2026 (marked "New")
+
+| Kind | Models |
+|---|---|
+| Text | LFM3 1.7B (tiny and fast, good without a graphics card); Nanbeige4.3 3B (strong for a 4 GB GPU, English and Chinese only); Gemma 4 26B-A4B (needs 24 GB+ RAM); Qwen3.8 27B (best with a 16–24 GB GPU) |
+
+All four run on the llama.cpp version Featherbox already uses. Their links, sizes and memory needs (read from the
+model files' own metadata) are verified, but they haven't been run on our test PCs yet. LFM3's license is free
+for companies under $10M yearly revenue. Featherbox now also asks every model to skip its "thinking" step, so a
+model that reasons before answering can't spend the whole reply on thinking.
+
+Not added this month:
+- **Ideogram 4.6 dev** (images): needs a newer stable-diffusion.cpp than Featherbox ships, plus a 4.8 GB
+  text encoder; it would come with an engine update.
+- **Qwen4 35B-A3B**: about 33 GB even at 4 bits, beyond most PCs Featherbox is for.
+- **LTX-2.5** and **MiniMax-H3 Image**: 12–13 GB models with 25 GB+ text encoders.
+
 ### Added in November 2026 (marked "New")
 
 | Kind | Models |
@@ -317,7 +334,8 @@ keep their own licenses, listed below.
 | Component | License |
 |---|---|
 | llama.cpp, stable-diffusion.cpp | MIT |
-| Qwen2.5 / Qwen3 / Qwen3.5 / Qwen3.6 models, Gemma 4, Mistral Nemo, Sarvam-M | Apache-2.0 |
+| Qwen2.5 / Qwen3 / Qwen3.5 / Qwen3.6 / Qwen3.8 models, Gemma 4, Nanbeige4.3, Mistral Nemo, Sarvam-M | Apache-2.0 |
+| LFM3 1.7B | LFM Open License (free for companies under $10M yearly revenue) |
 | Llama 3.1 / 3.2 | Llama Community License |
 | Gemma 3 | Gemma Terms of Use |
 | DreamShaper 8, Realistic Vision 6, Counterfeit 2.5, Juggernaut XL | CreativeML OpenRAIL-M |

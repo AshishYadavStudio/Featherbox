@@ -166,7 +166,10 @@ class LLMEngine:
     # ---------------- inference ----------------
     def _payload(self, messages: list[dict], **kw) -> dict:
         p = {"messages": messages, "temperature": kw.get("temperature", 0.7), "top_p": 0.8,
-             "top_k": 20, "max_tokens": kw.get("max_tokens", 1500)}
+             "top_k": 20, "max_tokens": kw.get("max_tokens", 1500),
+             # Featherbox wants direct answers: a model that "thinks" first can spend the whole token budget
+             # before writing the script. Chat templates without a thinking switch ignore this.
+             "chat_template_kwargs": {"enable_thinking": False}}
         if kw.get("schema"):
             p["response_format"] = {"type": "json_schema",
                                     "json_schema": {"name": "output", "schema": kw["schema"]}}
