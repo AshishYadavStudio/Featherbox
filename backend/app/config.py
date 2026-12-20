@@ -46,7 +46,7 @@ _DEFAULTS: dict = {
     "llm_model": None,        # catalog id; None = first installed
     "image_model": None,
     "video_model": None,
-    "video_quality": "fast",  # fast: tiny TAEHV decoder (~2.5x quicker, slightly softer) | best: full Wan VAE
+    "video_quality": "fast",  # fast: quick size + tiny decoder | best: Wan 2.2's native 720p (engines/image.py)
     "voice": "af_heart",
     "stt_model": None,        # speech-to-text model; None = best installed
     "update_check": True,     # look for a new Featherbox version about once a day (asks GitHub; sends nothing personal)

@@ -159,16 +159,14 @@ class VideoEngine:
             llm.stop()
         seed = seed if seed >= 0 else random.randint(0, 2**31 - 1)
         out.parent.mkdir(parents=True, exist_ok=True)
-        # Fast: the tiny TAEHV decoder (22 MB). Measured on a 4 GB RTX 3050: decode 1.4 s instead of ~220 s,
-        # a clip in ~2.3 min instead of ~6, slightly softer detail, first frame still true to the picture.
-        tae = next((f for f in comp.files if f.role == "tae"), None)
-        fast = (config.load_settings().get("video_quality", "fast") == "fast" and tae is not None
-                and (config.DATA / tae.dest).exists())
+        quality = config.load_settings().get("video_quality", "fast")
+        s = self.settings(comp, quality)
+        fast = s["tiny_decoder"]
         cmd = [str(exe), "-M", "vid_gen", *model_args(comp, skip=() if fast else ("tae",)),
                "-p", prompt, "-n", WAN_NEGATIVE,
-               "-W", str(width or m["width"]), "-H", str(height or m["height"]), "--video-frames", str(m["frames"]),
-               "--fps", str(m["fps"]), "--steps", str(m["steps"]), "--cfg-scale", str(m["cfg"]),
-               "--sampling-method", "euler", "--flow-shift", str(m["flow_shift"]), "-s", str(seed),
+               "-W", str(width or s["width"]), "-H", str(height or s["height"]), "--video-frames", str(m["frames"]),
+               "--fps", str(m["fps"]), "--steps", str(m["steps"]), "--cfg-scale", str(s["cfg"]),
+               "--sampling-method", "euler", "--flow-shift", str(s["flow_shift"]), "-s", str(seed),
                "-o", str(out)]
         if init_image is not None and m.get("i2v"):
             cmd += ["-i", str(init_image)]
@@ -188,8 +186,35 @@ class VideoEngine:
         path = _run_sd(cmd, exe, out, "Video engine", on_progress, is_cancelled,
                        # Best: decoding is ~2/3 of the time on 4 GB; Fast: it takes seconds
                        phases=[(0.0, 0.97), (0.97, 1.0)] if fast else [(0.0, 0.35), (0.35, 1.0)], steps=m["steps"])
-        timings.record(f"video:{comp.id}:{'fast' if fast else 'best'}", time.monotonic() - t0)
+        timings.record(f"video:{comp.id}:{'best' if quality == 'best' else 'fast'}", time.monotonic() - t0)
         return path
+
+    @staticmethod
+    def settings(comp: catalog.Component, quality: str) -> dict:
+        """Size, guidance and decoder for a clip at the chosen quality.
+
+        Fast: the model's quick size with the tiny TAEHV decoder (22 MB; decodes in seconds instead of minutes,
+        slightly softer). Best: a model with a `best` entry (Wan 2.2 5B) runs at its native 720p with the
+        official settings and still the tiny decoder: measured on a 4 GB RTX 3050, as sharp as the source
+        picture (480p: 91%), the scene keeps its layout instead of reshaping, in ~5.2 min (480p: ~2.8 min;
+        480p with the full decoder: ~5.7 min and 99% sharp). Other models' Best uses the full decoder.
+        """
+        m = comp.meta
+        tae = next((f for f in comp.files if f.role == "tae"), None)
+        has_tae = tae is not None and (config.DATA / tae.dest).exists()
+        s = {"width": m["width"], "height": m["height"], "cfg": m["cfg"], "flow_shift": m["flow_shift"],
+             "tiny_decoder": has_tae}
+        if quality == "best":
+            if m.get("best"):
+                s.update(m["best"])
+            else:
+                s["tiny_decoder"] = False
+        return s
+
+    def clip_size(self, comp: catalog.Component) -> tuple[int, int]:
+        """The portrait size clips are made at with the current quality setting."""
+        s = self.settings(comp, config.load_settings().get("video_quality", "fast"))
+        return s["width"], s["height"]
 
 
 image_engine = ImageEngine()

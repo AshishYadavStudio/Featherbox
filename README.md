@@ -289,20 +289,25 @@ With a Wan video model installed (Models → Video), scenes can move instead of 
 - **Still scenes** get a slow camera move (push in, pull out, pan or drift; six kinds, eased at both ends).
   Frames are drawn with sub-pixel accuracy on all processor cores, so the motion glides instead of
   stepping. Scenes are joined with a 0.25 s crossfade that falls in the pause after each voice line.
-- **Clip quality** (Studio → Motion, a global setting):
-  - **Fast clips** (default) decode with the 22 MB TAEHV tiny decoder (MIT, `taew2_2` / `taew2_1`).
-    Slightly softer detail; the first frame still matches the painted picture.
-  - **Best quality** uses the full Wan VAE.
-- Speed on an RTX 3050 4 GB (Wan 2.2 5B, 20 steps, ~2 min of animating per clip):
+- **Clip quality** (Studio → Motion, or the Video page; one setting for both):
+  - **Fast clips** (default): 480×832, decoded with the 22 MB TAEHV tiny decoder (MIT, `taew2_2` / `taew2_1`).
+  - **Best quality**: Wan 2.2 5B (and its Turbo) run at **704×1280, the 720p they were trained for**, with
+    Wan's official guidance 5 and shift 5, still with the tiny decoder. Wan 2.1 1.3B is a 480p model, so its
+    Best keeps 480p and decodes with the full Wan VAE.
+- Measured on an RTX 3050 4 GB, Wan 2.2 5B, 20 steps, same scene and seed (sharpness = edge detail compared
+  with the painted picture the clip starts from):
 
-  | | Fast clips | Best quality |
+  | | Time per clip | Sharpness |
   |---|---|---|
-  | Decoding one clip | 1.4 s | ~220 s |
-  | Animating one scene of a finished video | **2.6 min** | 7.1 min |
-  | 4-scene Short with a moving first scene | ~5 min | 10 min |
+  | 480p, tiny decoder (Fast) | 2.8 min | 91% |
+  | 480p, official guidance and shift | 2.3 min | 93% |
+  | 480p, full Wan VAE (the old Best) | 5.7 min | 99% |
+  | **720p, tiny decoder (Best)** | **5.2 min** | **101–102%** |
 
-  For Best on cards under 10 GB the decoder is told to use 128 px tiles with less overlap up front (the
-  default tiles run out of memory and retry, which took twice as long; decoding on the CPU took 37 min).
+  At 480p the model also reshapes the scene as the clip goes on (rocks and water move about); at 720p the
+  layout holds. The full decoder at 720p wasn't worth its extra time on 4 GB, so Best doesn't use it. For the
+  full decoder on cards under 10 GB, the decoder is told to use 128 px tiles with less overlap up front (the
+  default tiles run out of memory and retry, which took twice as long).
 
 ## Development
 

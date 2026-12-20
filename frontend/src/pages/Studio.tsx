@@ -12,7 +12,7 @@ type Look = { style: string; voice: string; speed: number; captions: boolean; mu
 /** Measured on an RTX 3050 4 GB with Wan 2.2 5B; shown as a rough guide. */
 const MOTION_TIME: Record<string, string> = {
   fast: "takes about 2–3 minutes on a 4 GB GPU",
-  best: "takes about 6–7 minutes on a 4 GB GPU",
+  best: "takes about 5 minutes on a 4 GB GPU, made at 720p for sharper detail",
 };
 const DEFAULT_LOOK: Look = { style: "cinematic", voice: "af_heart", speed: 1, captions: true, music: "auto", music_volume: 0.5, motion: "still" };
 

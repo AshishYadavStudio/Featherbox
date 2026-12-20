@@ -205,7 +205,7 @@ def _animate(job: Job, d: Path, i: int, sc: dict, style: str, on_progress) -> No
     if comp.meta.get("i2v"):
         init = d / f"scene_{i+1:02d}.wan.png"
         with Image.open(d / f"scene_{i+1:02d}.png") as im:
-            ImageOps.fit(im.convert("RGB"), (comp.meta["width"], comp.meta["height"]), Image.LANCZOS).save(init)
+            ImageOps.fit(im.convert("RGB"), video_engine.clip_size(comp), Image.LANCZOS).save(init)
     else:
         prompt += f", {STYLES.get(style, STYLES['cinematic'])}"
     raw = d / f"scene_{i+1:02d}.raw.avi"

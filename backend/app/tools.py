@@ -157,7 +157,7 @@ def make_video(job: Job, prompt: str, image_ref: str | None = None, model_id: st
     if comp.category != "video" or not comp.is_installed():
         raise RuntimeError("That video model isn't installed. Open Models → Video.")
     m = comp.meta
-    w, h = _dims(m["width"], m["height"], aspect if aspect in ASPECTS else "portrait", 32)
+    w, h = _dims(*video_engine.clip_size(comp), aspect if aspect in ASPECTS else "portrait", 32)
     init = None
     cid, t0 = _new_id(), time.time()
     if image_ref:

@@ -456,13 +456,16 @@ CATALOG: list[Component] = [
               meta={"arch": "wan", "i2v": False, "width": 480, "height": 832, "frames": 33, "fps": 16,
                     "steps": 20, "cfg": 6.0, "flow_shift": 3.0, "vram_mb": 6000}),
     Component("vid-wan22-5b", "model", "video", "Wan 2.2 Text/Image-to-Video 5B",
-              "Brings each painted scene to life (image-to-video), so the look stays the same. On a 4 GB GPU a clip takes about 2–3 min (Fast) or 6–7 min (Best).",
+              "Brings each painted scene to life (image-to-video), so the look stays the same. On a 4 GB GPU a "
+              "clip takes about 2–3 min (Fast, 480p) or 5 min (Best: its native 720p, noticeably sharper).",
               [FileSpec(_hf("QuantStack/Wan2.2-TI2V-5B-GGUF", "Wan2.2-TI2V-5B-Q4_K_M.gguf"),
                         "models/video/Wan2.2-TI2V-5B-Q4_K_M.gguf", 3274, role="diffusion"),
                _UMT5, _WAN22_VAE, _WAN22_TAE],
               "Apache-2.0", tags=["Animates your scene pictures"],
               meta={"arch": "wan", "i2v": True, "width": 480, "height": 832, "frames": 33, "fps": 16,
-                    "steps": 20, "cfg": 6.0, "flow_shift": 3.0, "vram_mb": 10000}),
+                    "steps": 20, "cfg": 6.0, "flow_shift": 3.0, "vram_mb": 10000,
+                    # Best: the 720p it was trained for, with Wan's official guidance and shift for it
+                    "best": {"width": 704, "height": 1280, "cfg": 5.0, "flow_shift": 5.0}}),
     Component("vid-wan22-5b-turbo", "model", "video", "Wan 2.2 5B Turbo",
               "Wan 2.2 5B distilled to 4 steps: brings scene pictures to life several times faster than the "
               "standard version, with slightly less detail. Shares its other files with Wan 2.2 5B, so it is "
@@ -472,7 +475,8 @@ CATALOG: list[Component] = [
                _UMT5, _WAN22_VAE, _WAN22_TAE],
               "Apache-2.0", tags=["New", "Fastest video", "Animates your scene pictures"],
               meta={"arch": "wan", "i2v": True, "width": 480, "height": 832, "frames": 33, "fps": 16,
-                    "steps": 4, "cfg": 1.0, "flow_shift": 5.0, "vram_mb": 10000}),
+                    "steps": 4, "cfg": 1.0, "flow_shift": 5.0, "vram_mb": 10000,
+                    "best": {"width": 704, "height": 1280}}),
     # ---- voice ----
     Component("tts-kokoro", "model", "tts", "Kokoro TTS v1.0",
               "Natural voices in English (US/UK), Hindi and more. Runs fast on CPU.",

@@ -6,7 +6,7 @@ import { JobProgress, PageLoading, Segmented, ago, ctrlEnter, fmtSecs, useJob } 
 type Start = { ref: string; url: string } | null;
 type Form = { prompt: string; model: string; aspect: string; seed: string };
 const EMPTY: Form = { prompt: "", model: "", aspect: "portrait", seed: "" };
-const TIME: Record<string, string> = { fast: "about 2–3 min", best: "about 6–7 min" };
+const TIME: Record<string, string> = { fast: "about 2–3 min", best: "about 5 min (made at 720p, sharper)" };
 
 /** Prompt (and optionally a picture) → short AI video clip. */
 export default function VideoTool({ goModels }: { goModels: () => void }) {
