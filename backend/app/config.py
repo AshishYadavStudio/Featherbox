@@ -8,7 +8,7 @@ import threading
 from pathlib import Path
 
 APP_NAME = "Featherbox"
-APP_VERSION = "0.3.9"
+APP_VERSION = "0.4.0"
 
 
 def _env(name: str, default: str) -> str:
